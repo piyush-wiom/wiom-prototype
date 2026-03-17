@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wiom — Partner Netbox Verification Platform · Prototype</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap');
+
+  :root {
+    --blue: #185FA5; --blue-lt: #E6F1FB; --blue-dk: #0C447C;
+    --green: #3B6D11; --green-lt: #EAF3DE; --green-md: #639922;
+    --amber: #854F0B; --amber-lt: #FAEEDA; --amber-md: #EF9F27;
+    --red: #A32D2D; --red-lt: #FCEBEB; --red-md: #E24B4A;
+    --gray: #5F5E5A; --gray-lt: #F1EFE8; --gray-md: #B4B2A9;
+    --border: rgba(0,0,0,0.1);
+    --bg: #F7F6F3; --surface: #FFFFFF; --surface2: #F1EFE8;
+    --text: #1A1A1A; --text2: #5A5A5A; --text3: #9A9A9A;
+    --font: 'DM Sans', sans-serif; --mono: 'DM Mono', monospace;
+    --r: 10px; --r-lg: 16px; --r-xl: 24px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); font-family: var(--font); color: var(--text); }
+  body { min-height: 100vh; }
+
+  /* ── Layout ── */
+  .layout { display: flex; min-height: 100vh; }
+  .sidebar { width: 220px; min-width: 220px; background: var(--surface); border-right: 1px solid var(--border); padding: 24px 16px; display: flex; flex-direction: column; gap: 4px; }
+  .sidebar-logo { display: flex; align-items: center; gap: 10px; padding: 0 8px 20px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+  .logo-mark { width: 32px; height: 32px; background: var(--blue); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+  .logo-mark svg { width: 18px; height: 18px; fill: none; stroke: #fff; stroke-width: 2; }
+  .logo-text { font-size: 15px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .logo-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .nav-item { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: var(--r); cursor: pointer; font-size: 13px; color: var(--text2); transition: all .15s; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active { background: var(--blue-lt); color: var(--blue-dk); font-weight: 500; }
+  .nav-item svg { width: 16px; height: 16px; flex-shrink: 0; }
+  .nav-section { font-size: 10px; font-weight: 600; color: var(--text3); letter-spacing: 0.8px; text-transform: uppercase; padding: 14px 12px 6px; }
+  .main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); padding: 14px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .page-title { font-size: 17px; font-weight: 600; color: var(--text); letter-spacing: -0.3px; }
+  .page-sub { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .topbar-actions { display: flex; gap: 8px; align-items: center; }
+  .content-area { flex: 1; padding: 24px 28px; overflow-y: auto; }
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── Buttons ── */
+  .btn { padding: 9px 18px; border-radius: var(--r); font-family: var(--font); font-size: 13px; font-weight: 500; cursor: pointer; border: none; transition: all .15s; }
+  .btn:active { transform: scale(.98); }
+  .btn-primary { background: var(--blue); color: #fff; }
+  .btn-primary:hover { background: var(--blue-dk); }
+  .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
+  .btn-secondary:hover { background: var(--surface2); }
+  .btn-danger { background: var(--red-lt); color: var(--red); border: 1px solid rgba(163,45,45,.2); }
+  .btn-sm { padding: 6px 12px; font-size: 12px; }
+  .btn-icon { width: 34px; height: 34px; padding: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--r); background: var(--surface); border: 1px solid var(--border); cursor: pointer; }
+
+  /* ── Cards ── */
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); overflow: hidden; margin-bottom: 16px; }
+  .card-header { padding: 16px 20px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+  .card-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .card-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+  .card-body { padding: 20px; }
+
+  /* ── Stats ── */
+  .stat-row { display: grid; gap: 12px; margin-bottom: 20px; }
+  .stat-row-4 { grid-template-columns: repeat(4, 1fr); }
+  .stat-row-5 { grid-template-columns: repeat(5, 1fr); }
+  .stat-row-2 { grid-template-columns: repeat(2, 1fr); }
+  .stat { background: var(--surface2); border-radius: var(--r); padding: 14px 16px; }
+  .stat-label { font-size: 11px; color: var(--text3); margin-bottom: 4px; font-weight: 500; }
+  .stat-value { font-size: 26px; font-weight: 600; color: var(--text); letter-spacing: -1px; }
+  .stat-value.blue { color: var(--blue); }
+  .stat-value.green { color: var(--green-md); }
+  .stat-value.amber { color: var(--amber-md); }
+  .stat-value.red { color: var(--red-md); }
+  .stat-trend { font-size: 11px; color: var(--text3); margin-top: 3px; }
+
+  /* ── Badges ── */
+  .badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+  .badge-blue { background: var(--blue-lt); color: var(--blue-dk); }
+  .badge-green { background: var(--green-lt); color: var(--green); }
+  .badge-amber { background: var(--amber-lt); color: var(--amber); }
+  .badge-red { background: var(--red-lt); color: var(--red); }
+  .badge-gray { background: var(--gray-lt); color: var(--gray); }
+
+  /* ── Tables ── */
+  .data-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  .data-table th { text-align: left; padding: 10px 14px; color: var(--text3); font-weight: 500; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid var(--border); background: var(--surface2); }
+  .data-table td { padding: 11px 14px; border-bottom: 1px solid var(--border); color: var(--text); }
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table tr:hover td { background: var(--surface2); }
+  .data-table td.mono { font-family: var(--mono); font-size: 12px; }
+
+  /* ── Progress ── */
+  .prog-bar { background: var(--surface2); border-radius: 6px; height: 8px; overflow: hidden; }
+  .prog-fill { height: 8px; border-radius: 6px; transition: width .5s ease; }
+  .prog-blue { background: var(--blue); }
+  .prog-green { background: var(--green-md); }
+  .prog-amber { background: var(--amber-md); }
+  .prog-red { background: var(--red-md); }
+
+  /* ── Alerts ── */
+  .alert { border-radius: var(--r); padding: 12px 14px; display: flex; gap: 10px; margin-bottom: 10px; }
+  .alert-icon { font-size: 15px; flex-shrink: 0; }
+  .alert-content { flex: 1; }
+  .alert-title { font-size: 13px; font-weight: 600; }
+  .alert-desc { font-size: 12px; margin-top: 2px; color: var(--text2); }
+  .alert-success { background: var(--green-lt); }
+  .alert-success .alert-title { color: var(--green); }
+  .alert-warning { background: var(--amber-lt); }
+  .alert-warning .alert-title { color: var(--amber); }
+  .alert-danger { background: var(--red-lt); }
+  .alert-danger .alert-title { color: var(--red); }
+  .alert-info { background: var(--blue-lt); }
+  .alert-info .alert-title { color: var(--blue-dk); }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; border-bottom: 1px solid var(--border); margin-bottom: 20px; gap: 0; }
+  .tab { padding: 10px 16px; font-size: 13px; color: var(--text2); cursor: pointer; border-bottom: 2px solid transparent; transition: all .15s; white-space: nowrap; }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--blue); border-bottom-color: var(--blue); font-weight: 500; }
+
+  /* ── Mobile device frame ── */
+  .device-showcase { display: flex; gap: 32px; align-items: flex-start; overflow-x: auto; padding-bottom: 8px; }
+  .device-wrap { flex-shrink: 0; }
+  .device-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; text-align: center; margin-bottom: 10px; }
+  .phone { width: 300px; background: var(--surface); border: 2px solid #1A1A2E; border-radius: 40px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,.12); }
+  .phone-notch { height: 36px; background: #1A1A2E; display: flex; align-items: center; justify-content: space-between; padding: 0 20px; }
+  .phone-notch .time { font-size: 12px; font-weight: 500; color: #fff; }
+  .phone-notch .icons { font-size: 10px; color: rgba(255,255,255,.8); }
+  .phone-screen { background: var(--bg); min-height: 560px; }
+  .app-topbar { background: var(--surface); padding: 14px 16px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+  .back-btn { width: 28px; height: 28px; border-radius: 50%; background: var(--surface2); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 13px; color: var(--text2); }
+  .app-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .app-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .app-body { padding: 14px; }
+  .app-stat-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+  .app-stat { background: var(--surface); border-radius: var(--r); padding: 10px 12px; border: 1px solid var(--border); }
+  .app-stat-l { font-size: 10px; color: var(--text3); margin-bottom: 2px; }
+  .app-stat-v { font-size: 20px; font-weight: 600; color: var(--text); }
+  .scan-viewport { background: #0D1117; border-radius: 14px; height: 180px; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden; margin-bottom: 12px; }
+  .qr-frame { width: 120px; height: 120px; border: 2px solid var(--blue); border-radius: 10px; position: relative; }
+  .qr-corner { position: absolute; width: 18px; height: 18px; border-color: #fff; border-style: solid; }
+  .qr-corner.tl { top: -2px; left: -2px; border-width: 3px 0 0 3px; border-radius: 4px 0 0 0; }
+  .qr-corner.br { bottom: -2px; right: -2px; border-width: 0 3px 3px 0; border-radius: 0 0 4px 0; }
+  .scan-beam { position: absolute; left: 4px; right: 4px; height: 2px; background: linear-gradient(90deg, transparent, var(--blue), transparent); animation: beam 2s ease-in-out infinite; }
+  @keyframes beam { 0%,100%{top:15%} 50%{top:82%} }
+  .check-list { display: flex; flex-direction: column; gap: 0; }
+  .check-item { display: flex; align-items: flex-start; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+  .check-item:last-child { border-bottom: none; }
+  .check-dot { width: 20px; height: 20px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 600; flex-shrink: 0; margin-top: 1px; }
+  .dot-pass { background: var(--green-lt); color: var(--green); }
+  .dot-fail { background: var(--red-lt); color: var(--red); }
+  .dot-wait { background: var(--gray-lt); color: var(--gray); }
+  .dot-spin { background: var(--blue-lt); color: var(--blue-dk); animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .check-text { font-size: 12px; font-weight: 500; color: var(--text); }
+  .check-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .dev-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); }
+  .dev-row:last-child { border-bottom: none; }
+  .dev-ico { width: 34px; height: 34px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; flex-shrink: 0; }
+  .dev-ico.ok { background: var(--green-lt); }
+  .dev-ico.pend { background: var(--blue-lt); }
+  .dev-ico.warn { background: var(--amber-lt); }
+  .dev-ico.bad { background: var(--red-lt); }
+  .dev-id { font-size: 12px; font-weight: 500; color: var(--text); font-family: var(--mono); }
+  .dev-sub { font-size: 10px; color: var(--text3); margin-top: 1px; }
+  .app-btn { width: 100%; padding: 12px; border-radius: 12px; background: var(--blue); color: #fff; font-family: var(--font); font-size: 13px; font-weight: 600; border: none; cursor: pointer; margin-top: 4px; }
+  .app-btn.secondary { background: var(--surface2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
+
+  /* ── Partner rows ── */
+  .partner-row { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 16px 20px; margin-bottom: 10px; }
+  .partner-row-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .partner-name { font-size: 14px; font-weight: 600; color: var(--text); }
+  .partner-meta { font-size: 12px; color: var(--text3); margin-top: 1px; }
+  .progress-row { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+  .progress-label { font-size: 11px; color: var(--text3); width: 56px; flex-shrink: 0; }
+  .progress-bar-wrap { flex: 1; }
+  .progress-val { font-size: 12px; font-weight: 500; width: 40px; text-align: right; flex-shrink: 0; }
+
+  /* ── Timeline ── */
+  .timeline { display: flex; flex-direction: column; }
+  .tl-item { display: flex; gap: 14px; padding-bottom: 18px; position: relative; }
+  .tl-item:not(:last-child)::before { content: ''; position: absolute; left: 6px; top: 14px; bottom: 0; width: 1px; background: var(--border); }
+  .tl-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; margin-top: 3px; border: 2px solid var(--surface); }
+  .tl-green { background: var(--green-md); }
+  .tl-blue { background: var(--blue); }
+  .tl-red { background: var(--red-md); }
+  .tl-amber { background: var(--amber-md); }
+  .tl-gray { background: var(--gray-md); }
+  .tl-content { flex: 1; }
+  .tl-text { font-size: 13px; font-weight: 500; color: var(--text); }
+  .tl-sub { font-size: 12px; color: var(--text3); margin-top: 2px; line-height: 1.5; }
+  .tl-time { font-size: 11px; color: var(--text3); margin-top: 4px; font-family: var(--mono); }
+
+  /* ── Dispatch animation ── */
+  .dispatch-step { display: flex; align-items: flex-start; gap: 10px; padding: 10px 14px; border-radius: var(--r); margin-bottom: 6px; background: var(--surface2); transition: all .3s; }
+  .dispatch-step.done { background: var(--green-lt); }
+  .dispatch-step.active { background: var(--blue-lt); }
+  .dispatch-step-icon { font-size: 14px; width: 22px; flex-shrink: 0; }
+  .dispatch-step-text { font-size: 13px; font-weight: 500; color: var(--text); }
+  .dispatch-step-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* ── Sections ── */
+  .section-label { font-size: 11px; font-weight: 600; color: var(--text3); text-transform: uppercase; letter-spacing: 0.6px; margin: 18px 0 10px; }
+
+  /* ── Config form ── */
+  .cfg-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .cfg-field { display: flex; flex-direction: column; gap: 5px; }
+  .cfg-label { font-size: 12px; font-weight: 500; color: var(--text2); }
+  .cfg-input { padding: 9px 12px; border-radius: var(--r); border: 1px solid var(--border); background: var(--surface2); font-family: var(--font); font-size: 13px; color: var(--text); }
+  .cfg-input:focus { outline: none; border-color: var(--blue); background: var(--surface); }
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
+  .toggle-row:last-child { border-bottom: none; }
+  .toggle { width: 40px; height: 22px; border-radius: 11px; background: var(--gray-md); position: relative; cursor: pointer; transition: background .2s; flex-shrink: 0; }
+  .toggle.on { background: var(--blue); }
+  .toggle-knob { width: 18px; height: 18px; border-radius: 50%; background: #fff; position: absolute; top: 2px; left: 2px; transition: left .2s; }
+  .toggle.on .toggle-knob { left: 20px; }
+
+  /* ── Stepper ── */
+  .stepper { display: flex; align-items: center; gap: 0; margin-bottom: 24px; }
+  .step-item { display: flex; flex-direction: column; align-items: center; position: relative; flex: 1; }
+  .step-item:not(:last-child)::after { content: ''; position: absolute; top: 14px; left: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+  .step-item.done:not(:last-child)::after { background: var(--blue); }
+  .step-num { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--border); background: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; color: var(--text3); position: relative; z-index: 1; }
+  .step-item.done .step-num { background: var(--blue); border-color: var(--blue); color: #fff; }
+  .step-item.active .step-num { border-color: var(--blue); color: var(--blue); background: var(--blue-lt); }
+  .step-lbl { font-size: 10px; color: var(--text3); margin-top: 5px; font-weight: 500; }
+  .step-item.done .step-lbl, .step-item.active .step-lbl { color: var(--blue); }
+
+  /* ── Fraud log ── */
+  .fraud-check { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--border); align-items: flex-start; }
+  .fraud-check:last-child { border-bottom: none; }
+  .fc-icon { width: 26px; height: 26px; border-radius: 6px; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 600; flex-shrink: 0; }
+  .fc-pass { background: var(--green-lt); color: var(--green); }
+  .fc-fail { background: var(--red-lt); color: var(--red); }
+  .fc-text { font-size: 13px; font-weight: 500; color: var(--text); }
+  .fc-sub { font-size: 11px; color: var(--text3); margin-top: 2px; }
+
+  /* Cond bar */
+  .cond-bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; gap: 2px; }
+  .cond-seg { height: 8px; border-radius: 3px; }
+
+  /* misc */
+  .flex-between { display: flex; align-items: center; justify-content: space-between; }
+  .flex-gap { display: flex; align-items: center; gap: 8px; }
+  .divider { height: 1px; background: var(--border); margin: 16px 0; }
+  .text-muted { font-size: 12px; color: var(--text3); }
+  .text-sm { font-size: 12px; }
+  .mt8 { margin-top: 8px; }
+  .mb12 { margin-bottom: 12px; }
+  .notice { background: #FFFDF5; border: 1px solid rgba(239,159,39,.25); border-radius: var(--r); padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; margin-bottom: 16px; }
+  .notice-icon { font-size: 14px; }
+  .notice-text { font-size: 12px; color: var(--text2); line-height: 1.6; }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <div class="logo-text">Wiom</div>
+        <div class="logo-sub">Ops Platform</div>
+      </div>
+    </div>
+
+    <div class="nav-section">Dashboard</div>
+    <div class="nav-item active" onclick="showPage('p-overview')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Overview
+    </div>
+    <div class="nav-item" onclick="showPage('p-trigger')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+      Trigger audit
+    </div>
+
+    <div class="nav-section">Audit</div>
+    <div class="nav-item" onclick="showPage('p-tracking')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+      Live tracking
+    </div>
+    <div class="nav-item" onclick="showPage('p-report')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+      Completion report
+    </div>
+    <div class="nav-item" onclick="showPage('p-alerts')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+      Alerts
+      <span class="badge badge-red" style="margin-left:auto; font-size:9px; padding: 2px 6px;">4</span>
+    </div>
+
+    <div class="nav-section">Partner app</div>
+    <div class="nav-item" onclick="showPage('p-mobile')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="2" width="14" height="20" rx="2"/><line x1="12" y1="18" x2="12" y2="18" stroke-width="3" stroke-linecap="round"/></svg>
+      App prototype
+    </div>
+
+    <div style="margin-top: auto; padding-top: 16px; border-top: 1px solid var(--border);">
+      <div class="text-muted" style="padding: 8px 12px; line-height: 1.6;">Prototype v1.1<br>Mar 2026 · 1,093 devices</div>
+    </div>
+  </div>
+
+  <!-- Main -->
+  <div class="main">
+    <div class="topbar">
+      <div>
+        <div class="page-title" id="page-title-text">Fleet overview</div>
+        <div class="page-sub" id="page-sub-text">March 2026 · 2 partners · 1,093 devices</div>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn btn-secondary btn-sm" onclick="showPage('p-trigger')">+ Trigger audit</button>
+        <div style="width:34px;height:34px;border-radius:50%;background:var(--blue);display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:600;cursor:pointer">W</div>
+      </div>
+    </div>
+
+    <div class="content-area">
+
+      <!-- ── PAGE: Overview ── -->
+      <div class="page active" id="p-overview">
+        <div class="stat-row stat-row-4">
+          <div class="stat"><div class="stat-label">Total devices</div><div class="stat-value blue">1,093</div><div class="stat-trend">2 partners</div></div>
+          <div class="stat"><div class="stat-label">At customer</div><div class="stat-value green">998</div><div class="stat-trend">91.3% deployed</div></div>
+          <div class="stat"><div class="stat-label">At warehouse</div><div class="stat-value amber">95</div><div class="stat-trend">Audit required</div></div>
+          <div class="stat"><div class="stat-label">Written-off</div><div class="stat-value red">79</div><div class="stat-trend">IS_WRITTEN_OFF = 1</div></div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px;">
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">P.M Enterprises</div><div class="card-sub">Partner ID 274877930686</div></div><span class="badge badge-amber">Audit pending</span></div>
+            <div class="card-body">
+              <div class="stat-row stat-row-2">
+                <div class="stat"><div class="stat-label">Total</div><div class="stat-value" style="font-size:20px">796</div></div>
+                <div class="stat"><div class="stat-label">Warehouse</div><div class="stat-value amber" style="font-size:20px">52</div></div>
+              </div>
+              <div class="section-label" style="margin-top:4px">Warehouse breakdown</div>
+              <div class="progress-row"><span class="progress-label">Auditable</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-blue" style="width:92%"></div></div></div><span class="progress-val" style="color:var(--blue)">48</span></div>
+              <div class="progress-row"><span class="progress-label">Defective</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-amber" style="width:8%"></div></div></div><span class="progress-val" style="color:var(--amber-md)">4</span></div>
+              <div class="divider"></div>
+              <div class="alert alert-warning"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">Avg idle: 434 days</div><div class="alert-desc">Device 90371 idle 1,194 days — critical</div></div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><div><div class="card-title">Eagle Internet</div><div class="card-sub">Partner ID 281749854633659</div></div><span class="badge badge-red">6 written-off unconfirmed</span></div>
+            <div class="card-body">
+              <div class="stat-row stat-row-2">
+                <div class="stat"><div class="stat-label">Total</div><div class="stat-value" style="font-size:20px">297</div></div>
+                <div class="stat"><div class="stat-label">Warehouse</div><div class="stat-value amber" style="font-size:20px">43</div></div>
+              </div>
+              <div class="section-label" style="margin-top:4px">Warehouse breakdown</div>
+              <div class="progress-row"><span class="progress-label">Auditable</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-blue" style="width:86%"></div></div></div><span class="progress-val" style="color:var(--blue)">37</span></div>
+              <div class="progress-row"><span class="progress-label">Written-off</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-red" style="width:14%"></div></div></div><span class="progress-val" style="color:var(--red-md)">6</span></div>
+              <div class="divider"></div>
+              <div class="alert alert-danger"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">Avg idle: 353 days</div><div class="alert-desc">SY28279 idle 704 days — written-off, unconfirmed</div></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><div class="card-title">Data quality issues — action required</div></div>
+          <div class="card-body">
+            <table class="data-table">
+              <tr><th>Issue</th><th>Count</th><th>Priority</th><th>Action</th></tr>
+              <tr><td>Devices idle &gt; 365 days at partner</td><td><span class="badge badge-red">49</span></td><td><span class="badge badge-red">P0</span></td><td class="text-muted">Investigate or write off</td></tr>
+              <tr><td>Written-off with no disposal confirmation</td><td><span class="badge badge-red">6</span></td><td><span class="badge badge-red">P0</span></td><td class="text-muted">Eagle Internet — force disposal</td></tr>
+              <tr><td>Recovered devices still at customer location</td><td><span class="badge badge-amber">229</span></td><td><span class="badge badge-amber">P1</span></td><td class="text-muted">Reconcile location field</td></tr>
+              <tr><td>Churn devices with no recovery update</td><td><span class="badge badge-amber">268</span></td><td><span class="badge badge-amber">P1</span></td><td class="text-muted">Trigger recovery flow</td></tr>
+              <tr><td>Blank device cycle at customer</td><td><span class="badge badge-gray">21</span></td><td><span class="badge badge-gray">P2</span></td><td class="text-muted">Classify as fresh or recovered</td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: Trigger Audit ── -->
+      <div class="page" id="p-trigger">
+        <div class="notice"><div class="notice-icon">ℹ</div><div class="notice-text">This page simulates the audit trigger flow. Configure settings, review the device scope per partner, then dispatch notifications to both partners simultaneously.</div></div>
+
+        <div class="stepper" id="stepper">
+          <div class="step-item active" id="step1"><div class="step-num">1</div><div class="step-lbl">Configure</div></div>
+          <div class="step-item" id="step2"><div class="step-num">2</div><div class="step-lbl">Review scope</div></div>
+          <div class="step-item" id="step3"><div class="step-num">3</div><div class="step-lbl">Dispatch</div></div>
+          <div class="step-item" id="step4"><div class="step-num">4</div><div class="step-lbl">Live tracking</div></div>
+        </div>
+
+        <div id="trigger-v1">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Audit configuration</div></div>
+            <div class="card-body">
+              <div class="cfg-grid mb12">
+                <div class="cfg-field"><label class="cfg-label">Audit window</label><select class="cfg-input"><option>48 hours</option><option>24 hours</option><option>72 hours</option></select></div>
+                <div class="cfg-field"><label class="cfg-label">Challenge devices per partner</label><select class="cfg-input"><option>3 devices</option><option>5 devices</option><option>1 device</option></select></div>
+                <div class="cfg-field"><label class="cfg-label">Geo-fence radius</label><select class="cfg-input"><option>300 metres</option><option>500 metres</option><option>150 metres</option></select></div>
+                <div class="cfg-field"><label class="cfg-label">Scan speed threshold</label><select class="cfg-input"><option>15 scans / minute</option><option>10 scans / minute</option><option>20 scans / minute</option></select></div>
+              </div>
+              <div class="divider"></div>
+              <div class="toggle-row"><div><div class="text-sm" style="font-weight:500">Include written-off devices</div><div class="text-muted">Disposal confirmation flow</div></div><div class="toggle on" id="tog-wo" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+              <div class="toggle-row"><div><div class="text-sm" style="font-weight:500">Include defective devices</div><div class="text-muted">Condition report required</div></div><div class="toggle on" id="tog-def" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+              <div class="toggle-row"><div><div class="text-sm" style="font-weight:500">Auto-escalate on missed deadline</div><div class="text-muted">Trigger field visit if no completion</div></div><div class="toggle on" id="tog-esc" onclick="this.classList.toggle('on')"><div class="toggle-knob"></div></div></div>
+              <div style="margin-top:16px; display:flex; gap:8px;">
+                <button class="btn btn-primary" onclick="triggerStep(2)">Review audit scope →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="trigger-v2" style="display:none">
+          <div class="stat-row stat-row-4" style="margin-bottom:16px">
+            <div class="stat"><div class="stat-label">Total scope</div><div class="stat-value blue">95</div></div>
+            <div class="stat"><div class="stat-label">Auditable</div><div class="stat-value blue">85</div></div>
+            <div class="stat"><div class="stat-label">Written-off</div><div class="stat-value amber">6</div></div>
+            <div class="stat"><div class="stat-label">Defective</div><div class="stat-value amber">4</div></div>
+          </div>
+
+          <div class="partner-row">
+            <div class="partner-row-head"><div><div class="partner-name">P.M Enterprises</div><div class="partner-meta">52 warehouse · 4 defective · 0 written-off</div></div><span class="badge badge-blue">48 to scan</span></div>
+            <table class="data-table">
+              <tr><th>Device ID</th><th>Type</th><th>Idle days</th><th>Role in audit</th></tr>
+              <tr><td class="mono">GX153904</td><td>ONT</td><td>70</td><td><span class="badge badge-amber">Challenge #1</span></td></tr>
+              <tr><td class="mono">GX151097</td><td>ONT</td><td>70</td><td><span class="badge badge-amber">Challenge #2</span></td></tr>
+              <tr><td class="mono">GX152780</td><td>ONT</td><td>70</td><td><span class="badge badge-amber">Challenge #3</span></td></tr>
+              <tr><td class="mono" style="color:var(--red);font-weight:500">90371</td><td>ONT</td><td style="color:var(--red);font-weight:600">1,194</td><td><span class="badge badge-red">Critical — auto-escalate</span></td></tr>
+              <tr><td class="mono">SY37223</td><td>ONT</td><td>—</td><td><span class="badge badge-amber">Defective — condition report</span></td></tr>
+            </table>
+            <div class="text-muted mt8">+ 43 more standard devices queued</div>
+          </div>
+
+          <div class="partner-row">
+            <div class="partner-row-head"><div><div class="partner-name">Eagle Internet</div><div class="partner-meta">43 warehouse · 0 defective · 6 written-off</div></div><div style="display:flex;gap:6px"><span class="badge badge-blue">37 to scan</span><span class="badge badge-red">6 disposal confirm</span></div></div>
+            <div class="alert alert-danger"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">6 written-off devices require disposal confirmation</div><div class="alert-desc">SY28279, SY37649, SY28280, SY8336, SY042629, 164103 — separate disposal task dispatched</div></div></div>
+            <div class="text-muted mt8">SY28279 idle 704 days · SY37652 idle 685 days — both will auto-escalate if unscanned within 24h</div>
+          </div>
+
+          <div style="display:flex; gap:8px; margin-top:4px;">
+            <button class="btn btn-secondary" onclick="triggerStep(1)">← Back</button>
+            <button class="btn btn-primary" onclick="triggerStep(3)">Confirm & dispatch →</button>
+          </div>
+        </div>
+
+        <div id="trigger-v3" style="display:none">
+          <div class="card">
+            <div class="card-header"><div class="card-title">Dispatching audit...</div></div>
+            <div class="card-body">
+              <div id="ds1" class="dispatch-step active"><div class="dispatch-step-icon">⏳</div><div><div class="dispatch-step-text">Generating audit scope</div><div class="dispatch-step-sub">Filtering LOCATION = partner, assigning challenge tokens</div></div></div>
+              <div id="ds2" class="dispatch-step"><div class="dispatch-step-icon">○</div><div><div class="dispatch-step-text">Assigning challenge devices</div><div class="dispatch-step-sub">3 random devices selected per partner</div></div></div>
+              <div id="ds3" class="dispatch-step"><div class="dispatch-step-icon">○</div><div><div class="dispatch-step-text">Notifying P.M Enterprises</div><div class="dispatch-step-sub">Push + in-app task · 48 devices · 48h window</div></div></div>
+              <div id="ds4" class="dispatch-step"><div class="dispatch-step-icon">○</div><div><div class="dispatch-step-text">Notifying Eagle Internet</div><div class="dispatch-step-sub">Push + audit + disposal confirmation task</div></div></div>
+              <div id="ds5" class="dispatch-step"><div class="dispatch-step-icon">○</div><div><div class="dispatch-step-text">Arming auto-escalation</div><div class="dispatch-step-sub">Device 90371 and SY28279 flagged for 24h escalation</div></div></div>
+              <div style="margin-top:14px">
+                <div class="prog-bar" style="height:10px;border-radius:6px"><div class="prog-fill prog-blue" id="dp-bar" style="width:0%"></div></div>
+                <div class="text-muted mt8" id="dp-pct" style="text-align:center">Starting...</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div id="trigger-v4" style="display:none">
+          <div class="alert alert-success"><div class="alert-icon">✓</div><div class="alert-content"><div class="alert-title">Audit dispatched successfully</div><div class="alert-desc">Both partners notified at 09:41 · Deadline: March 19, 2026 09:41 · Auto-escalation armed for 4 critical devices</div></div></div>
+          <div class="stat-row stat-row-4">
+            <div class="stat"><div class="stat-label">Partners notified</div><div class="stat-value green">2</div></div>
+            <div class="stat"><div class="stat-label">Devices in scope</div><div class="stat-value blue">95</div></div>
+            <div class="stat"><div class="stat-label">Scanned so far</div><div class="stat-value">0</div></div>
+            <div class="stat"><div class="stat-label">Time remaining</div><div class="stat-value amber">48h</div></div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" onclick="showPage('p-tracking')">View live tracking →</button>
+            <button class="btn btn-secondary" onclick="triggerStep(1)">Configure new audit</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: Live Tracking ── -->
+      <div class="page" id="p-tracking">
+        <div class="stat-row stat-row-5">
+          <div class="stat"><div class="stat-label">Total scope</div><div class="stat-value blue">95</div></div>
+          <div class="stat"><div class="stat-label">Scanned</div><div class="stat-value green">2</div></div>
+          <div class="stat"><div class="stat-label">Remaining</div><div class="stat-value amber">93</div></div>
+          <div class="stat"><div class="stat-label">Missing</div><div class="stat-value red">0</div></div>
+          <div class="stat"><div class="stat-label">Time left</div><div class="stat-value" style="font-size:20px">47h 12m</div></div>
+        </div>
+
+        <div class="partner-row">
+          <div class="partner-row-head"><div><div class="partner-name">P.M Enterprises</div><div class="partner-meta">Audit started 11:03 · 2 scanned · challenge in progress</div></div><span class="badge badge-blue">In progress</span></div>
+          <div class="progress-row"><span class="progress-label">Scanned</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-blue" style="width:4%"></div></div></div><span class="progress-val" style="color:var(--blue)">2/48</span></div>
+          <div class="progress-row"><span class="progress-label">Missing</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-red" style="width:0%"></div></div></div><span class="progress-val" style="color:var(--text3)">0</span></div>
+          <div class="divider"></div>
+          <div style="font-size:12px;font-weight:500;color:var(--text3);margin-bottom:8px">Recent scans</div>
+          <div class="dev-row"><div class="dev-ico ok">✓</div><div><div class="dev-id">GX153904</div><div class="dev-sub">Challenge #1 · Condition: Good · 09:41</div></div><span class="badge badge-green">Verified</span></div>
+          <div class="dev-row"><div class="dev-ico ok">✓</div><div><div class="dev-id">GX151097</div><div class="dev-sub">Challenge #2 · Condition: Good · 11:14</div></div><span class="badge badge-green">Verified</span></div>
+          <div class="dev-row"><div class="dev-ico warn">⚠</div><div><div class="dev-id">GX152780</div><div class="dev-sub">Challenge #3 · Pending scan</div></div><span class="badge badge-amber">Pending</span></div>
+        </div>
+
+        <div class="partner-row">
+          <div class="partner-row-head"><div><div class="partner-name">Eagle Internet</div><div class="partner-meta">Notified 09:41 · Not yet started · disposal task open</div></div><span class="badge badge-gray">Not started</span></div>
+          <div class="progress-row"><span class="progress-label">Scanned</span><div class="progress-bar-wrap"><div class="prog-bar"><div class="prog-fill prog-blue" style="width:0%"></div></div></div><span class="progress-val" style="color:var(--text3)">0/43</span></div>
+          <div class="alert alert-danger" style="margin-top:10px"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">6 written-off devices — disposal confirmation pending</div><div class="alert-desc">Partner has not started audit. Auto-escalation triggers in 23h 12m.</div></div></div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: Completion Report ── -->
+      <div class="page" id="p-report">
+        <div class="stat-row stat-row-5">
+          <div class="stat"><div class="stat-label">Total scope</div><div class="stat-value blue">95</div></div>
+          <div class="stat"><div class="stat-label">Verified</div><div class="stat-value green">88</div></div>
+          <div class="stat"><div class="stat-label">Missing</div><div class="stat-value red">2</div></div>
+          <div class="stat"><div class="stat-label">Damaged</div><div class="stat-value amber">5</div></div>
+          <div class="stat"><div class="stat-label">W/O confirmed</div><div class="stat-value" style="font-size:18px;color:var(--text2)">5/6</div></div>
+        </div>
+
+        <div class="tabs" id="report-tabs">
+          <div class="tab active" onclick="switchReportTab(0)">Summary</div>
+          <div class="tab" onclick="switchReportTab(1)">By partner</div>
+          <div class="tab" onclick="switchReportTab(2)">Missing devices</div>
+          <div class="tab" onclick="switchReportTab(3)">Device health</div>
+          <div class="tab" onclick="switchReportTab(4)">Fraud log</div>
+          <div class="tab" onclick="switchReportTab(5)">Timeline</div>
+        </div>
+
+        <div id="rt0">
+          <div class="alert alert-success"><div class="alert-icon">✓</div><div class="alert-content"><div class="alert-title">92.6% verification rate — audit closed</div><div class="alert-desc">88 of 95 devices physically confirmed across both partners in 46 hours</div></div></div>
+          <div class="alert alert-danger"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">2 devices unaccounted for — immediate action required</div><div class="alert-desc">GX49231 (P.M Enterprises, 312 days idle) and SY37652 (Eagle Internet, 685 days idle) not found during audit</div></div></div>
+          <div class="alert alert-warning"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">Device 90371 found — major damage, recommend write-off</div><div class="alert-desc">Located after 1,194 days idle at P.M Enterprises warehouse · physical condition: major damage</div></div></div>
+          <div class="alert alert-warning"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">SY8336 — written-off, disposal unconfirmed</div><div class="alert-desc">Eagle Internet could not locate for disposal confirmation · 1,191 days idle</div></div></div>
+          <div class="alert alert-info"><div class="alert-icon">▲</div><div class="alert-content"><div class="alert-title">1 fraud attempt detected and blocked — Eagle Internet</div><div class="alert-desc">Scan speed anomaly at 09:13 Mar 18 (22 scans/min) · session paused · re-scan completed correctly</div></div></div>
+        </div>
+
+        <div id="rt1" style="display:none">
+          <div class="partner-row">
+            <div class="partner-row-head"><div><div class="partner-name">P.M Enterprises</div><div class="partner-meta">Completed Mar 18, 22:14 · 44h 33m · within window</div></div><span class="badge badge-amber">1 missing</span></div>
+            <div class="stat-row stat-row-4" style="margin:0 0 12px">
+              <div class="stat"><div class="stat-label">Expected</div><div class="stat-value" style="font-size:18px">48</div></div>
+              <div class="stat"><div class="stat-label">Verified</div><div class="stat-value green" style="font-size:18px">47</div></div>
+              <div class="stat"><div class="stat-label">Missing</div><div class="stat-value red" style="font-size:18px">1</div></div>
+              <div class="stat"><div class="stat-label">Damaged</div><div class="stat-value amber" style="font-size:18px">3</div></div>
+            </div>
+            <div class="prog-bar"><div class="prog-fill prog-blue" style="width:97.9%"></div></div>
+            <div class="text-muted mt8">97.9% scan rate</div>
+          </div>
+          <div class="partner-row">
+            <div class="partner-row-head"><div><div class="partner-name">Eagle Internet</div><div class="partner-meta">Completed Mar 19, 09:58 · 48h 17m · slight overrun</div></div><div style="display:flex;gap:6px"><span class="badge badge-red">1 missing</span><span class="badge badge-amber">1 W/O unconfirmed</span></div></div>
+            <div class="stat-row stat-row-4" style="margin:0 0 12px">
+              <div class="stat"><div class="stat-label">Expected</div><div class="stat-value" style="font-size:18px">43</div></div>
+              <div class="stat"><div class="stat-label">Verified</div><div class="stat-value green" style="font-size:18px">41</div></div>
+              <div class="stat"><div class="stat-label">Missing</div><div class="stat-value red" style="font-size:18px">1</div></div>
+              <div class="stat"><div class="stat-label">W/O confirmed</div><div class="stat-value amber" style="font-size:18px">5/6</div></div>
+            </div>
+            <div class="prog-bar"><div class="prog-fill prog-blue" style="width:95.3%"></div></div>
+            <div class="text-muted mt8">95.3% scan rate · fraud attempt blocked at 09:13 Mar 18</div>
+          </div>
+        </div>
+
+        <div id="rt2" style="display:none">
+          <div class="alert alert-danger"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">2 devices could not be located — escalation required</div></div></div>
+          <table class="data-table">
+            <tr><th>Device ID</th><th>Partner</th><th>Idle days</th><th>Last known location</th><th>Recommended action</th></tr>
+            <tr><td class="mono" style="color:var(--red);font-weight:500">GX49231</td><td>P.M Enterprises</td><td style="color:var(--red);font-weight:600">312</td><td>Partner warehouse · Nov 2025</td><td><span class="badge badge-red">Field visit</span></td></tr>
+            <tr><td class="mono" style="color:var(--red);font-weight:500">SY37652</td><td>Eagle Internet</td><td style="color:var(--red);font-weight:600">685</td><td>Partner warehouse · Apr 2024</td><td><span class="badge badge-red">Write-off investigation</span></td></tr>
+          </table>
+          <div class="divider"></div>
+          <div class="alert alert-warning"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">SY8336 — written-off device, disposal unconfirmed</div><div class="alert-desc">Eagle Internet · Idle 1,191 days · Partner unable to locate · Recommend forced write-off + field confirmation</div></div></div>
+        </div>
+
+        <div id="rt3" style="display:none">
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+            <div class="card">
+              <div class="card-header"><div class="card-title">Overall condition (88 verified)</div></div>
+              <div class="card-body">
+                <div class="cond-bar"><div class="cond-seg prog-blue" style="width:94%"></div><div class="cond-seg prog-amber" style="width:4%"></div><div class="cond-seg prog-red" style="width:2%"></div></div>
+                <div style="display:flex;gap:12px;margin-top:8px;flex-wrap:wrap">
+                  <span class="text-muted">● <span style="color:var(--blue)">83 good</span></span>
+                  <span class="text-muted">● <span style="color:var(--amber-md)">4 minor damage</span></span>
+                  <span class="text-muted">● <span style="color:var(--red-md)">1 major damage</span></span>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div class="card-header"><div class="card-title">Written-off confirmation</div></div>
+              <div class="card-body">
+                <div class="cond-bar"><div class="cond-seg prog-green" style="width:83%"></div><div class="cond-seg prog-red" style="width:17%"></div></div>
+                <div style="display:flex;gap:12px;margin-top:8px">
+                  <span class="text-muted">● <span style="color:var(--green-md)">5 confirmed disposed</span></span>
+                  <span class="text-muted">● <span style="color:var(--red-md)">1 unlocated</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <table class="data-table">
+            <tr><th>Device ID</th><th>Partner</th><th>Condition</th><th>Recommendation</th></tr>
+            <tr><td class="mono">90371</td><td>P.M Enterprises</td><td><span class="badge badge-red">Major damage</span></td><td><span class="badge badge-amber">Write-off</span></td></tr>
+            <tr><td class="mono">SY37223</td><td>P.M Enterprises</td><td><span class="badge badge-amber">Minor damage</span></td><td><span class="badge badge-blue">Repair &amp; redeploy</span></td></tr>
+            <tr><td class="mono">SY9963</td><td>P.M Enterprises</td><td><span class="badge badge-amber">Minor damage</span></td><td><span class="badge badge-blue">Repair &amp; redeploy</span></td></tr>
+            <tr><td class="mono">GX7537</td><td>P.M Enterprises</td><td><span class="badge badge-red">Defective</span></td><td><span class="badge badge-amber">Write-off</span></td></tr>
+            <tr><td class="mono">SY058621</td><td>Eagle Internet</td><td><span class="badge badge-amber">Minor damage</span></td><td><span class="badge badge-blue">Repair &amp; redeploy</span></td></tr>
+          </table>
+        </div>
+
+        <div id="rt4" style="display:none">
+          <div class="alert alert-info"><div class="alert-icon">▲</div><div class="alert-content"><div class="alert-title">1 fraud attempt detected across both audits</div><div class="alert-desc">Anti-fraud engine triggered once · session paused · partner re-scanned correctly after ops contact</div></div></div>
+          <div class="section-label">P.M Enterprises — all checks passed</div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">QR hash validation</div><div class="fc-sub">All 48 scans verified · no replay or photo-of-QR detected</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">GPS geo-fence</div><div class="fc-sub">All scans within 300m (avg 142m from registered address)</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">Scan speed</div><div class="fc-sub">Max observed: 9 scans/min — within 15/min threshold</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">Duplicate scan check</div><div class="fc-sub">0 duplicates detected across 48 scans</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">Challenge devices scanned first</div><div class="fc-sub">GX153904, GX151097, GX152780 — all 3 scanned before queue unlocked</div></div></div>
+          <div class="divider"></div>
+          <div class="section-label">Eagle Internet — 1 flag raised</div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">QR hash validation</div><div class="fc-sub">All accepted scans verified · 1 photo-of-QR rejected before session pause</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">GPS geo-fence</div><div class="fc-sub">All within 300m · furthest scan at 287m</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-fail">✕</div><div><div class="fc-text" style="color:var(--red)">Scan speed — FLAGGED</div><div class="fc-sub">22 scans/min at 09:13 Mar 18 · threshold: 15/min · session paused · ops notified · resumed normally (avg 7/min)</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">Duplicate scan check</div><div class="fc-sub">0 duplicates in final accepted scan set</div></div></div>
+          <div class="fraud-check"><div class="fc-icon fc-pass">✓</div><div><div class="fc-text">Challenge devices</div><div class="fc-sub">GX55869, GX57343, SY058621 — all 3 re-scanned correctly after session resume</div></div></div>
+        </div>
+
+        <div id="rt5" style="display:none">
+          <div class="timeline">
+            <div class="tl-item"><div class="tl-dot tl-blue"></div><div class="tl-content"><div class="tl-text">Audit triggered — both partners notified</div><div class="tl-sub">95 devices in scope · 48h window opened · auto-escalation armed</div><div class="tl-time">Mar 17, 2026 · 09:41</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-green"></div><div class="tl-content"><div class="tl-text">P.M Enterprises — audit started</div><div class="tl-sub">Challenge device GX153904 scanned first · GPS verified at 178m</div><div class="tl-time">Mar 17, 2026 · 11:03</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-green"></div><div class="tl-content"><div class="tl-text">Eagle Internet — audit started</div><div class="tl-sub">Challenge device GX55869 scanned first</div><div class="tl-time">Mar 17, 2026 · 14:22</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-red"></div><div class="tl-content"><div class="tl-text">Eagle Internet — fraud attempt blocked</div><div class="tl-sub">22 scans/min detected · session paused · ops notified</div><div class="tl-time">Mar 18, 2026 · 09:13</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-green"></div><div class="tl-content"><div class="tl-text">Eagle Internet — session resumed after ops contact</div><div class="tl-sub">Partner explained anomaly · re-scan approved · continued at normal speed</div><div class="tl-time">Mar 18, 2026 · 09:51</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-amber"></div><div class="tl-content"><div class="tl-text">P.M Enterprises — device 90371 located</div><div class="tl-sub">Scanned after 1,194 days idle · condition: major damage · flagged for write-off</div><div class="tl-time">Mar 18, 2026 · 17:34</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-green"></div><div class="tl-content"><div class="tl-text">P.M Enterprises — audit complete (47/48)</div><div class="tl-sub">GX49231 not found · marked missing · report filed</div><div class="tl-time">Mar 18, 2026 · 22:14</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-amber"></div><div class="tl-content"><div class="tl-text">Eagle Internet — 17-minute deadline overrun</div><div class="tl-sub">Ops notified · grace period granted · scanning continued</div><div class="tl-time">Mar 19, 2026 · 09:41</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-green"></div><div class="tl-content"><div class="tl-text">Eagle Internet — audit complete (41/43 + 5/6 W/O)</div><div class="tl-sub">SY37652 missing · SY8336 disposal unconfirmed</div><div class="tl-time">Mar 19, 2026 · 09:58</div></div></div>
+            <div class="tl-item"><div class="tl-dot tl-blue"></div><div class="tl-content"><div class="tl-text">Completion report generated · ops team notified</div><div class="tl-sub">2 missing devices escalated · 2 write-off requests queued · next audit recommended in 30 days</div><div class="tl-time">Mar 19, 2026 · 11:42</div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── PAGE: Alerts ── -->
+      <div class="page" id="p-alerts">
+        <div class="alert alert-danger"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">Device 90371 — idle 1,194 days (P.M Enterprises)</div><div class="alert-desc">No scan ever recorded · Physical status unknown · Possible loss or abandonment · Recommend immediate field investigation</div></div></div>
+        <div class="alert alert-danger"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">6 written-off devices at Eagle Internet — no disposal confirmation</div><div class="alert-desc">SY28279 (704d), SY37652 (685d), GX49879 (517d), SY058621 (484d), SY37649, SY8336 — assets written off but physically unconfirmed</div></div></div>
+        <div class="alert alert-warning"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">229 recovered devices still showing at customer location</div><div class="alert-desc">DEVICE_CYCLE = recovered but LOCATION = customer · Data reconciliation required before next audit</div></div></div>
+        <div class="alert alert-warning"><div class="alert-icon">⚠</div><div class="alert-content"><div class="alert-title">268 churn devices with no recovery update</div><div class="alert-desc">DEVICE_STATUS = Churn_Customer but no partner recovery recorded · Trigger recovery notification flow</div></div></div>
+        <div style="margin-top:16px">
+          <button class="btn btn-primary" onclick="showPage('p-trigger')">Trigger audit to verify →</button>
+        </div>
+      </div>
+
+      <!-- ── PAGE: Mobile App ── -->
+      <div class="page" id="p-mobile">
+        <div class="notice"><div class="notice-icon">ℹ</div><div class="notice-text">These screens show the Partner App that field partners use on their phones to scan devices during an audit. Click the buttons inside each screen to navigate between states.</div></div>
+        <div class="device-showcase">
+
+          <div class="device-wrap">
+            <div class="device-label">Home screen</div>
+            <div class="phone">
+              <div class="phone-notch"><span class="time">9:41</span><span class="icons">WiFi · LTE · 87%</span></div>
+              <div class="phone-screen">
+                <div class="app-topbar"><div><div class="app-title">P.M Enterprises</div><div class="app-sub">Welcome back</div></div></div>
+                <div class="app-body">
+                  <div style="background:var(--amber-lt);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid rgba(239,159,39,.2)">
+                    <div style="font-size:12px;font-weight:600;color:var(--amber)">Audit requested by Wiom</div>
+                    <div style="font-size:11px;color:var(--text3);margin-top:3px">48 devices to verify · 31h remaining</div>
+                  </div>
+                  <div class="app-stat-row">
+                    <div class="app-stat"><div class="app-stat-l">Total devices</div><div class="app-stat-v">796</div></div>
+                    <div class="app-stat"><div class="app-stat-l">Warehouse</div><div class="app-stat-v" style="color:var(--amber-md)">52</div></div>
+                    <div class="app-stat"><div class="app-stat-l">Installed</div><div class="app-stat-v" style="color:var(--green-md)">744</div></div>
+                    <div class="app-stat"><div class="app-stat-l">Scanned</div><div class="app-stat-v">0/48</div></div>
+                  </div>
+                  <div class="section-label">Challenge devices</div>
+                  <div class="dev-row"><div class="dev-ico warn">★</div><div><div class="dev-id">GX153904</div><div class="dev-sub">Scan first — required</div></div><span class="badge badge-amber">Required</span></div>
+                  <div class="dev-row"><div class="dev-ico warn">★</div><div><div class="dev-id">GX151097</div><div class="dev-sub">Scan second</div></div><span class="badge badge-amber">Required</span></div>
+                </div>
+                <div style="padding:14px;border-top:1px solid var(--border)"><button class="app-btn">Start device audit</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-wrap">
+            <div class="device-label">QR scan screen</div>
+            <div class="phone">
+              <div class="phone-notch"><span class="time">9:41</span><span class="icons">WiFi · LTE · 87%</span></div>
+              <div class="phone-screen">
+                <div class="app-topbar"><div class="back-btn">←</div><div><div class="app-title">Scan QR code</div><div class="app-sub">GX153904 · Challenge #1</div></div></div>
+                <div class="app-body">
+                  <div class="scan-viewport">
+                    <div class="qr-frame"><div class="qr-corner tl"></div><div class="qr-corner br"></div><div class="scan-beam"></div></div>
+                    <div style="position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:rgba(255,255,255,.6)">Live camera · gallery disabled</div>
+                  </div>
+                  <div class="section-label">Verification checks</div>
+                  <div class="check-list">
+                    <div class="check-item"><div class="check-dot dot-pass">✓</div><div><div class="check-text">GPS location</div><div class="check-sub">178m from partner address</div></div></div>
+                    <div class="check-item"><div class="check-dot dot-spin">↻</div><div><div class="check-text">QR hash validation</div><div class="check-sub">Waiting for scan...</div></div></div>
+                    <div class="check-item"><div class="check-dot dot-wait">○</div><div><div class="check-text">Device-partner mapping</div><div class="check-sub">Pending</div></div></div>
+                    <div class="check-item"><div class="check-dot dot-wait">○</div><div><div class="check-text">Duplicate check</div><div class="check-sub">Pending</div></div></div>
+                  </div>
+                </div>
+                <div style="padding:14px;border-top:1px solid var(--border)"><button class="app-btn">Simulate scan ✓</button><button class="app-btn secondary">Simulate fraud attempt</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-wrap">
+            <div class="device-label">Verified — condition report</div>
+            <div class="phone">
+              <div class="phone-notch"><span class="time">9:42</span><span class="icons">WiFi · LTE · 87%</span></div>
+              <div class="phone-screen">
+                <div class="app-topbar"><div class="back-btn">←</div><div><div class="app-title">Device verified</div><div class="app-sub">GX153904</div></div></div>
+                <div class="app-body">
+                  <div style="background:var(--green-lt);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid rgba(59,109,17,.15)">
+                    <div style="font-size:12px;font-weight:600;color:var(--green)">✓ All checks passed</div>
+                    <div style="font-size:11px;color:var(--text3);margin-top:2px">QR · GPS · Mapping · No duplicate</div>
+                  </div>
+                  <div class="section-label">Device condition</div>
+                  <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:12px">
+                    <div style="padding:10px 6px;border-radius:8px;border:1.5px solid var(--blue);background:var(--blue-lt);text-align:center;font-size:11px;font-weight:600;color:var(--blue-dk)">Good</div>
+                    <div style="padding:10px 6px;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:11px;color:var(--text2);cursor:pointer">Minor damage</div>
+                    <div style="padding:10px 6px;border-radius:8px;border:1px solid var(--border);text-align:center;font-size:11px;color:var(--text2);cursor:pointer">Major damage</div>
+                  </div>
+                  <div class="section-label">Photo captured</div>
+                  <div style="background:var(--green-lt);border-radius:10px;padding:14px;text-align:center;border:1px solid rgba(59,109,17,.15);margin-bottom:12px">
+                    <div style="font-size:18px">✓</div>
+                    <div style="font-size:12px;font-weight:600;color:var(--green);margin-top:4px">Photo captured</div>
+                    <div style="font-size:10px;color:var(--text3);margin-top:2px">09:42:11 · 28.7045°N 77.1026°E</div>
+                  </div>
+                  <div style="background:var(--surface2);border-radius:8px;height:7px"><div style="width:4%;height:7px;border-radius:8px;background:var(--blue)"></div></div>
+                  <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:6px">2 of 48 scanned</div>
+                </div>
+                <div style="padding:14px;border-top:1px solid var(--border)"><button class="app-btn">Confirm & scan next →</button></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="device-wrap">
+            <div class="device-label">Fraud blocked screen</div>
+            <div class="phone">
+              <div class="phone-notch"><span class="time">9:13</span><span class="icons">WiFi · LTE · 87%</span></div>
+              <div class="phone-screen">
+                <div class="app-topbar"><div class="back-btn">←</div><div><div class="app-title">Scan rejected</div><div class="app-sub">Fraud detected</div></div></div>
+                <div class="app-body">
+                  <div style="background:var(--red-lt);border-radius:10px;padding:12px;margin-bottom:12px;border:1px solid rgba(163,45,45,.2)">
+                    <div style="font-size:12px;font-weight:600;color:var(--red)">⚠ Audit session paused</div>
+                    <div style="font-size:11px;color:var(--text3);margin-top:2px">Wiom ops have been notified</div>
+                  </div>
+                  <div class="section-label">Failed checks</div>
+                  <div class="check-list">
+                    <div class="check-item"><div class="check-dot dot-pass">✓</div><div><div class="check-text">GPS location</div><div class="check-sub">Within range</div></div></div>
+                    <div class="check-item"><div class="check-dot dot-fail">✕</div><div><div class="check-text">QR hash invalid</div><div class="check-sub">Photo-of-QR detected</div></div></div>
+                    <div class="check-item"><div class="check-dot dot-fail">✕</div><div><div class="check-text">Scan speed anomaly</div><div class="check-sub">22 scans/min — limit is 15</div></div></div>
+                    <div class="check-item"><div class="check-dot dot-wait">○</div><div><div class="check-text">Duplicate check</div><div class="check-sub">Not reached</div></div></div>
+                  </div>
+                  <div style="margin-top:12px;font-size:11px;color:var(--text3);line-height:1.6">Repeated violations may result in audit escalation to a mandatory field visit and account review.</div>
+                </div>
+                <div style="padding:14px;border-top:1px solid var(--border)"><button class="app-btn">Contact Wiom ops</button></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script>
+const pages = {
+  'p-overview': ['Fleet overview', 'March 2026 · 2 partners · 1,093 devices'],
+  'p-trigger': ['Trigger audit', 'Configure & dispatch to all partners'],
+  'p-tracking': ['Live tracking', 'Audit in progress · Mar 17, 2026'],
+  'p-report': ['Completion report', 'Mar 17–19, 2026 · 92.6% verification rate'],
+  'p-alerts': ['Alerts', '4 active alerts require action'],
+  'p-mobile': ['Partner app prototype', 'Mobile screens — QR scan & audit flow'],
+};
+
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const [title, sub] = pages[id] || ['', ''];
+  document.getElementById('page-title-text').textContent = title;
+  document.getElementById('page-sub-text').textContent = sub;
+}
+
+function triggerStep(n) {
+  for (let i = 1; i <= 4; i++) {
+    document.getElementById('trigger-v' + i).style.display = i === n ? 'block' : 'none';
+    const st = document.getElementById('step' + i);
+    st.classList.remove('done', 'active');
+    if (i < n) st.classList.add('done');
+    else if (i === n) st.classList.add('active');
+  }
+  if (n === 3) runDispatch();
+}
+
+function runDispatch() {
+  const steps = [
+    { id: 'ds1', pct: 20, label: 'Generating scope...' },
+    { id: 'ds2', pct: 40, label: 'Assigning challenge devices...' },
+    { id: 'ds3', pct: 65, label: 'Notifying P.M Enterprises...' },
+    { id: 'ds4', pct: 85, label: 'Notifying Eagle Internet...' },
+    { id: 'ds5', pct: 100, label: 'All done!' },
+  ];
+  const bar = document.getElementById('dp-bar');
+  const pct = document.getElementById('dp-pct');
+  let i = 0;
+  function next() {
+    if (i > 0) {
+      const prev = document.getElementById(steps[i-1].id);
+      prev.classList.remove('active');
+      prev.classList.add('done');
+      prev.querySelector('.dispatch-step-icon').textContent = '✓';
+    }
+    if (i >= steps.length) { setTimeout(() => triggerStep(4), 400); return; }
+    const s = steps[i];
+    const el = document.getElementById(s.id);
+    el.classList.add('active');
+    el.querySelector('.dispatch-step-icon').textContent = '⏳';
+    bar.style.width = s.pct + '%';
+    pct.textContent = s.pct + '% — ' + s.label;
+    i++;
+    setTimeout(next, 700);
+  }
+  setTimeout(next, 200);
+}
+
+function switchReportTab(idx) {
+  document.querySelectorAll('#report-tabs .tab').forEach((t, j) => t.classList.toggle('active', j === idx));
+  for (let j = 0; j <= 5; j++) {
+    const el = document.getElementById('rt' + j);
+    if (el) el.style.display = j === idx ? 'block' : 'none';
+  }
+}
+</script>
+</body>
+</html>
